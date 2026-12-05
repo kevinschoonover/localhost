@@ -42,5 +42,31 @@
       "$defaults",
       "Starting a production release of JoinCrowdHealth/plan (dispatching its release workflow with release=true, or pushing a v* tag) needs the user's explicit approval each time"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /home/kschoon/git-local/kevinschoonover/localhost/dotfiles/claude/claude/hooks/bash-guard.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|clear|compact)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /home/kschoon/git-local/kevinschoonover/localhost/dotfiles/claude/claude/hooks/handoff-pointer.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }
