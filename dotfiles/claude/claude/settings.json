@@ -27,5 +27,20 @@
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Source control: github.com/JoinCrowdHealth/plan and github.com/kevinschoonover/localhost. In JoinCrowdHealth/plan, main deploys the dev stack after CI passes; the release workflow and its v* tags deploy production."
+    ],
+    "allow": [
+      "$defaults",
+      "Pushing a branch other than main to github.com/JoinCrowdHealth/plan or github.com/kevinschoonover/localhost is allowed, including a force-push with lease to a branch this session created",
+      "Merging a pull request in JoinCrowdHealth/plan whose required checks are green is allowed: main CI gates every deploy"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Starting a production release of JoinCrowdHealth/plan (dispatching its release workflow with release=true, or pushing a v* tag) needs the user's explicit approval each time"
+    ]
+  }
 }
