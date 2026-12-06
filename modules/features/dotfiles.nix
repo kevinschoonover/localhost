@@ -30,7 +30,19 @@
         ln -sfn "${claudePath}/claude/rules"         "/home/kschoon/$h/rules"
       done
 
-      ln -sfn "${claudePath}/agents/agents"           /home/kschoon/.agents/agents
+      # Agents we wrote, one link per file into each reader's agents folder.
+      # Those folders already exist as real folders, and `ln -sfn` onto an
+      # existing folder nests the link inside it rather than replacing it, so
+      # a whole-folder link never reached either Claude home.
+      [ -L /home/kschoon/.agents/agents/agents ] && rm /home/kschoon/.agents/agents/agents
+      for dir in .agents/agents .claude/agents .claude-home/agents; do
+        mkdir -p "/home/kschoon/$dir"
+        for agent in ${claudePath}/agents/agents/*.md; do
+          ln -sfn "$agent" "/home/kschoon/$dir/$(basename "$agent")"
+        done
+        chown -h kschoon:users "/home/kschoon/$dir" "/home/kschoon/$dir"/*.md
+      done
+
       ln -sfn "${claudePath}/agents/.skill-lock.json" /home/kschoon/.agents/.skill-lock.json
       ln -sfn "${claudePath}/agents/sync-config.sh"   /home/kschoon/.agents/sync-config.sh
 
@@ -48,7 +60,7 @@
       chown -h kschoon:users /home/kschoon/.config/{nvim,kitty}
       chown -h kschoon:users /home/kschoon/.tmux.conf /home/kschoon/.gitconfig
       chown -h kschoon:users /home/kschoon/{.claude,.claude-home}/{CLAUDE.md,settings.json,rules}
-      chown -h kschoon:users /home/kschoon/.agents/{agents,.skill-lock.json,sync-config.sh}
+      chown -h kschoon:users /home/kschoon/.agents/{.skill-lock.json,sync-config.sh}
     '';
   };
 }
