@@ -2,8 +2,9 @@
 {
   flake.nixosModules.security = { ... }:
   let
-    # One passphrase entry covers a working day.
-    gpgCacheTtlSeconds = 8 * 60 * 60;
+    # One passphrase entry a day, at a time of my choosing: at 8 h the key
+    # locked mid-run under unattended agents (64 unlock requests, 2026-11).
+    gpgCacheTtlSeconds = 24 * 60 * 60;
   in
   {
     security.pam.yubico = {

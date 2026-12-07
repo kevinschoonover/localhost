@@ -61,7 +61,7 @@ Rules that follow from it:
 
 ## Tools
 
-- **Read files with `Read`, not `cat`/`head`/`tail`.** It is scoped, cheaper, and does not spend a shell round trip. Reach for Bash for file contents only when a pipeline genuinely needs it (counting, filtering across many files).
+- **Absolute paths** in everything you show me or hand to another agent: files, commands, briefs, hand-offs.
 - **Offer choices with `AskUserQuestion`, not prose.** Any time you present 2+ options, put them in the tool rather than writing a lettered list — a lettered list costs a round trip to answer and loses the structure.
 - **Never delete or archive a worktree with unpushed commits.** Push the branch first, always. If the branch is not worth pushing, say so and confirm before discarding it.
 
