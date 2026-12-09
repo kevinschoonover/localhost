@@ -1,7 +1,7 @@
 # Agent configuration
 
 Source-controlled configuration for Claude Code and opencode. Applied by
-`modules/features/claude.nix`, which symlinks these into place on rebuild.
+`modules/features/dotfiles.nix`, which symlinks these into place on rebuild.
 
 ## Layout
 
@@ -28,6 +28,6 @@ them on demand.
 
 ## Restoring on a new host
 
-1. `nixos-rebuild` applies `claude.nix`, creating the symlinks.
+1. `nixos-rebuild` applies `dotfiles.nix`, creating the symlinks.
 2. `npx skills@latest experimental_install` in `~/.agents` restores registry skills.
 3. `systemctl --user status agent-skills-update.timer` confirms weekly updates are armed.

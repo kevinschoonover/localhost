@@ -33,10 +33,10 @@ A check reported as `skipping`, `neutral`, or `cancelled` by a workflow conditio
 
 Launch both reviews in a single message, one subagent each, so neither pollutes the other's context:
 
-- **Subagent A — `/code-review`.** Run its full process (Standards axis and Spec axis) against the diff. Standards carries three sources, all of them: the repo's own documented standards, that skill's smell baseline, and the entire TigerStyle spec. The subagent **reads `TIGERSTYLE.md` in this skill's directory itself** (`/home/kschoon/.claude/skills/babysit/TIGERSTYLE.md`) — pass the path, never a summary; a summarised spec reviews against a spec that doesn't exist. Require its report to name every TigerStyle section with a verdict, so a skipped section is visible.
+- **Subagent A — the `code-review` skill from `mattpocock/skills`.** Run its full process (Standards axis and Spec axis) against the diff. Standards carries three sources, all of them: the repo's own documented standards, that skill's smell baseline, and the entire TigerStyle spec. The subagent **reads `TIGERSTYLE.md` in this skill's directory itself** (`/home/kschoon/.claude/skills/babysit/TIGERSTYLE.md`) — pass the path, never a summary; a summarised spec reviews against a spec that doesn't exist. Require its report to name every TigerStyle section with a verdict, so a skipped section is visible.
 - **Subagent B — a second, independent lens on the same diff.** Take the best reviewer this environment actually offers, in this order:
 
-  1. **Running in Claude Code:** its built-in `/code-review` is the deepest available — a find-then-verify pass with its own confidence filter. It is hard-disabled for model invocation, so you cannot dispatch it: ask the user to type `/code-review` (or `/code-review ultra` for the multi-agent cloud pass, which is billed) and work from what it returns. If they decline or the diff does not warrant it, fall through.
+  1. **Running in Claude Code:** Claude Code's built-in `/code-review` (a different reviewer from Subagent A's skill of the same name) is the deepest available — a find-then-verify pass with its own confidence filter. It is hard-disabled for model invocation, so you cannot dispatch it: ask the user to type `/code-review` (or `/code-review ultra` for the multi-agent cloud pass, which is billed) and work from what it returns. If they decline or the diff does not warrant it, fall through.
   2. **Otherwise:** brief a plain subagent to review from the angles Subagent A does not cover — correctness and edge cases, security and data handling, performance, test adequacy, and API/contract compatibility. Require a confidence score and a stated reason per finding, and have it report only what it is at least 80% confident in; that threshold is what makes the findings worth reading. **Return the findings, do not post them** — step 6 has yet to publish, and the PR gets one Verification comment, not a review comment from inside a babysit run.
 
   Whichever route you take, do not run Subagent A's skill here as well. The same process twice is one reviewer, and this step needs two.
@@ -45,7 +45,7 @@ If a dispatch comes back refused rather than reviewed — a skill that can't be 
 
 TigerStyle is the house spec, not the top of the hierarchy. Three precedence rules bind it, and Subagent A gets them in its brief:
 
-- **The repo's tooling wins.** Where a formatter, linter, or compiler already decides the question — indentation, line width, brace style, import order, formatting of any kind — the tool's configured answer is correct and the TigerStyle section reads `n/a — enforced by <tool>`. This repo has `prettier.config.js` and `eslint.config.js`; a finding that reformats what Prettier formats is noise.
+- **The repo's tooling wins.** Where a formatter, linter, or compiler already decides the question — indentation, line width, brace style, import order, formatting of any kind — the tool's configured answer is correct and the TigerStyle section reads `n/a — enforced by <tool>`. Check which formatter and linter configs the repo has (`prettier.config.js`, `eslint.config.js`, or equivalent); a finding that reformats what the formatter owns is noise.
 - **The repo's language wins its own conventions.** TigerStyle was written for Zig. Where it collides with the idiom of the language in the diff — its casing, its module layout — the language's convention holds.
 - **The task's own dependencies aren't debt.** "Zero dependencies" flags a dependency nobody asked for. A tool the change exists to add — a test runner, a framework the issue specified — is the point of the diff, not a violation.
 
@@ -133,7 +133,7 @@ If CodeRabbit is rate-limited, read the reset time and schedule the review for a
 
 ## 8. Resolve bot comments
 
-Launch a subagent to go through every CodeRabbit and Copilot comment. For each: if the point is valid, fix it; if not, reply with the reason it doesn't apply. Then reply to and resolve the addressed threads in the PR.
+Dispatch `pr-comment-triage` to read every CodeRabbit and Copilot thread and return its fix-or-reply list. It is read-only because it shares your working tree; the fixes, replies, and resolutions are yours. For each thread: if the point is valid, fix it; if not, reply with the reason it doesn't apply. Then resolve the addressed threads in the PR.
 
 **Batch** these fixes into one push and leave the bots alone afterwards — re-trigger only if a fix rewrote the approach or added files the bots never saw.
 

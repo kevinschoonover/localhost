@@ -35,7 +35,7 @@ These are the rules that change what you type as you type it. Hold them while wr
 
 ## Tests
 
-Every behaviour change ships tests for three cases: **valid input, invalid input, and valid-becoming-invalid** — the boundary and the transition that crosses it. A happy-path-only test does not count as a test. Every bug fix starts with a failing test that reproduces the bug.
+Follow the Tests section of the global `CLAUDE.md`: seams get **valid input, invalid input, and valid-becoming-invalid** tests, everything else stays cheap or untested, and every bug fix starts with a failing test that reproduces the bug.
 
 ## Precedence — three rules that bind TigerStyle
 
