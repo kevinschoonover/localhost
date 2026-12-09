@@ -9,7 +9,7 @@ Benchmark the local `babysit` skill against prior art, then propose the **80/20*
 
 ## 1. Read the subject
 
-Read `/home/kschoon/.claude/skills/babysit/SKILL.md` and its `TIGERSTYLE.md` in full, plus the two reviews it dispatches (`/mattpocock-skills:code-review`, `/code-review`) so you know what is already covered. Note each step's completion criterion — that's what proposals must sharpen or leave alone.
+Read `/home/kschoon/.claude/skills/babysit/SKILL.md` and its `TIGERSTYLE.md` in full, plus the two reviews it dispatches (the `code-review` skill from `mattpocock/skills`, and Claude Code's built-in `/code-review`) so you know what is already covered. Note each step's completion criterion — that's what proposals must sharpen or leave alone.
 
 **Done when** you can list babysit's steps, their criteria, and what each dispatched review already checks.
 

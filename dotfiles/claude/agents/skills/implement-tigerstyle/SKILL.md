@@ -10,9 +10,9 @@ Run an `/implement` session — that skill owns the workflow spine (TDD at pre-a
 
 This skill adds one thing: TigerStyle applies **while the code is being written**, not only when it is reviewed. A violation caught at review costs a find pass and a fix pass on top of the write. Caught at write time it costs nothing.
 
-## Read the spec first
+## The spec
 
-Read `/home/kschoon/.claude/skills/babysit/TIGERSTYLE.md` before writing code. Read the file — never work from a summary of it, including the checklist below, which is a working subset and not the spec.
+The full spec, `/home/kschoon/.claude/skills/babysit/TIGERSTYLE.md`, is a review artifact: `/babysit` step 3 reviews against it. Don't read it while implementing — the write-time subset below is what this skill holds you to.
 
 ## The write-time subset
 

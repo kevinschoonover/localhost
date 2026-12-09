@@ -107,9 +107,9 @@ Two ways to get the attachment, in order:
 1. **`claude-in-chrome` on the authenticated session** — attach through the comment box's file input. Preferred: it rides the browser session you already have and never touches a credential.
 2. **Replicate the drag-and-drop flow yourself** — for headless and background runs with no browser to drive. Four requests: pull the repo page's `uploadToken`, ask `/upload/policies/assets` for a presigned S3 policy, POST the file to S3, PUT the callback to finalise, then render `![name](href)` for an image or the bare `href` alone on its line for a video. Read the current wire details at run time from [`drogers0/gh-image`](https://github.com/drogers0/gh-image) — `documentation/github-image-upload-flow.md` for the shape, `internal/upload/` for exact fields, header, and ordering. These are internal GitHub endpoints that change without notice, so read them fresh rather than trusting a recipe cached anywhere; don't install the extension, write the flow in the repo's primary language and keep the script out of the product repo.
 
-   Two things this route needs and one it forbids. It needs the numeric repo ID (`gh api repos/{owner}/{repo} --jq .id`) and write access — a 200 repo page with no `uploadToken` means either no write access or an org enforcing SAML SSO, which the user clears at `https://github.com/orgs/{owner}/sso` in a browser. It authenticates by **`user_session` cookie, never a PAT**: that cookie is unscoped and grants full account access, so treat it as a password — take it live from the user's session, never print, log, commit, or comment it, and if an unattended runner ever needs one, ask the user for a dedicated bot account rather than their personal session. If the flow breaks mid-run, fall through to the routes below instead of debugging it inside a babysit run.
+   Two things this route needs and one it forbids. It needs the numeric repo ID (`gh api repos/{owner}/{repo} --jq .id`) and write access — a 200 repo page with no `uploadToken` means either no write access or an org enforcing SAML SSO, which the user clears at `https://github.com/orgs/{owner}/sso` in a browser. It authenticates by **`user_session` cookie, never a PAT**: that cookie is unscoped and grants full account access, so treat it as a password — take it live from the user's session, never print, log, commit, or comment it, and if an unattended runner ever needs one, ask the user for a dedicated bot account rather than their personal session. If the flow breaks mid-run, fall through to route 3 below instead of debugging it inside a babysit run.
 
-Fall back when the attachment route is unavailable, or when an artifact could not be captured wholly against seed data and you want a host where deletion genuinely revokes:
+Fall back to route 3 when the attachment route is unavailable. A capture that could not be taken wholly against seed data never goes through route 1 or 2, even after redaction: its media stays local, and only its gate-cleared, redacted text goes inline.
 
 3. **Text captures inline, plus local file paths** for the media — last resort. Say in the comment which paths have no visual evidence, and offer the user the capture files directly.
 
@@ -127,7 +127,7 @@ Trigger CodeRabbit with a `@coderabbitai review` comment, and Copilot by request
 
 Establish first whether each bot is actually installed on this repo — a repo with no CodeRabbit app answers a trigger comment with silence, not a review. If one isn't there, record it as unavailable and carry on with the other; don't wait on a review that cannot arrive, and don't install an app on the org's behalf.
 
-If CodeRabbit is rate-limited, read the reset time and schedule the review for after the limit clears rather than skipping it. If it needs credentials, copy the base `.env` from the core repo.
+If CodeRabbit is rate-limited, read the reset time and schedule the review for after the limit clears rather than skipping it.
 
 **Done when** each bot has either reviewed that HEAD, a review scheduled after a known rate-limit reset, or a recorded reason it is unavailable on this repo.
 
