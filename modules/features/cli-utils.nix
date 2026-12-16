@@ -41,7 +41,10 @@
         unstable.opencode
         unstable.omp
 
+        unstable.herdr
+
         pkgs-master.claude-code
+        pkgs-master.codex
         unstable.kopia
         unstable.restic
         unstable.remmina

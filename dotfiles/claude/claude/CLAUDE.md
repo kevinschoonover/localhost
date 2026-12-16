@@ -13,7 +13,17 @@ Kevin — senior engineer at CrowdHealth (healthcare; assume PHI is near). Prima
 
 ## Tests
 
-Every behaviour change ships tests for **valid input, invalid input, and valid-becoming-invalid** — the boundary and the transition across it. A happy-path-only test does not count as a test. Every bug fix starts with a failing test that reproduces it. Use `/tdd` at pre-agreed seams; confirm all the seams in one question, not one per test.
+**Test time is velocity.** Every test is paid for on every later change, locally and in CI. Left alone, tests grow 1:1 with code until the suite slows all work. The goal is the most regression protection per second of test time: thorough where a break would hurt, absent where it would not.
+
+**Test the important seams thoroughly:** contracts, domain rules, boundaries (trust, PHI, persistence), important internal API shapes, and external API shapes. A change to a seam ships tests for **valid input, invalid input, and valid-becoming-invalid**: the boundary and the transition across it. A happy-path-only test does not count as a test. Every bug fix starts with a failing test that reproduces it.
+
+**Keep everything else cheap or untested:**
+- Do not test implementation details, incidental wording or markup, or what the type checker and linter already prevent.
+- Test-only tooling and dev harnesses get no tests unless they guard live writes, sensitive data, or a false-green.
+- When a change makes a test redundant, delete or merge it in the same change.
+- Run only what a change can affect while iterating; run everything before merge.
+
+Use `/tdd` at pre-agreed seams; confirm all the seams in one question, not one per test.
 
 The full TigerStyle spec is at `~/.claude/skills/babysit/TIGERSTYLE.md`. It is a **review** artifact — do not read it during implementation; `/implement-tigerstyle` carries the write-time subset.
 
@@ -21,12 +31,14 @@ The full TigerStyle spec is at `~/.claude/skills/babysit/TIGERSTYLE.md`. It is a
 
 **Ground every claim in an artifact the code actually produced.** "It works", "the flow is correct", "this should handle X" are claims, not evidence — mine as much as a subagent's. Run the thing and show what came back.
 
-- **Web UI** — drive it (Playwright/Cypress if the repo has a harness, else the `run` skill + `claude-in-chrome`) and capture the real screens, including the error and empty states the change creates. Not a description of what the screen would show.
+- **Web UI** — drive it (Playwright/Cypress if the repo has a harness, else the `run` skill + `claude-in-chrome`) and capture the real screens, including the error and empty states the change creates. Not a description of what the screen would show. Then look at every capture yourself and judge it against what was asked — a capture nobody viewed is not evidence.
 - **CLI / worker / migration** — run it end to end and paste the actual command and output.
 - **API** — real request, real response body, real status code.
 - **Library / pure logic** — the test run output.
 
-Use **synthetic or seed data in a local or sandbox environment**, with fixture identities you chose. Ask before touching real data — never assume approval. Capture as you build, not at the end: an artifact is how you find out you were wrong while it is still cheap to fix. If a path can't be exercised, say so plainly rather than describing the behaviour as if you had seen it.
+Use **synthetic or seed data in a local or sandbox environment**, with fixture identities you chose. Ask before touching real data — never assume approval. Capture as you build, not at the end. If a path can't be exercised, say so plainly rather than describing the behaviour as if you had seen it.
+
+**On any screen holding real data, drive by exact name and role only** (`getByRole('button', { name: 'Argument', exact: true })`), and navigate by URL rather than clicking near a write action. A loose locator (`/Argument/`) once matched "Continue to Argument" and wrote to a real Account.
 
 ## PHI
 
@@ -49,11 +61,22 @@ Rules that follow from it:
 
 ## Delegating to subagents
 
-- **Sonnet by default.** Opus only when the hard thinking *is* the task — adversarial review where missing a defect is expensive, or ambiguous design calls. If the hard thinking is already in the brief, Sonnet executes it fine. Opus subagents burn the weekly budget fast.
-- **The manager owns the metric, not the subagent.** Write the validation or measurement script yourself, run it, check it by hand against a known answer, *then* hand it over. If you cannot write the metric, the task is not specified well enough to delegate. Supply the measurement, not just the goal — "prove X didn't change" invites an invented method; "regenerate to a fresh dir, `sha256sum` both sides, report differing names" does not.
+- **Choose each subagent's model and effort by the rules below, and state which and why in one line.**
+    + for model choice,
+        - use Fable for settling a complex design question/reviewing a foundational design
+        - use Opus where judgement during the work decides the outcome, or where a wrong result is expensive to undo,
+        - use a cheaper model where the brief already settles it
+    + for effort choice
+        - use 'low' for quick repsonses in a loop (brainstorming, sketching, easy changes)
+        - medium for regular software engineering work (new feature implementation)
+        - high for important verification or there are edge cases (e.g. fixing bug in a brownfield codebase)
+        - max for fully autonomously solving difficult problems or critical design work (end to end
+            building and verification of an app, finding security vulnerabilities in
+            critical software)
 - **Know when a metric is the wrong instrument.** A number is right for a genuinely objective property — pixels identical, tests green, `tsc` count unchanged, ground truth unmoved. Those are *safety invariants*: they say only "you broke nothing", never "you did well". Quality, taste and structure have no such number, and inventing a proxy for them is worse than having none — a brief that says "make this count go up" gets exactly that: the count moves and the code does not improve. For taste work, state the intent and a reading test ("could someone unfamiliar point at this and say what it is?"), keep the invariants as constraints only, and judge by reading the diff. Say outright that fewer well-judged changes beat many, and that leaving something alone is a valid outcome.
-- **Treat a subagent's self-reported pass/fail as a claim, not evidence.** Re-run the metric yourself before believing it.
+- **Treat a subagent's self-reported pass/fail as a claim, not evidence.** Check it yourself before believing it: run the tests, read the captures.
 - **Commit before dispatching any review subagent.** Subagents share the parent's worktree and can silently `git checkout` away uncommitted edits. Tell review agents: read-only, no `git checkout`/`restore`/`stash`. Re-check `git status --short` after one finishes.
+- **Parallel implementers each get their own worktree** branched from `origin/main`, commit locally, never push; integrate by cherry-pick onto one branch, then run the full suite once there.
 
 ## Sessions
 

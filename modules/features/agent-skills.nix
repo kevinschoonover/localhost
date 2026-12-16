@@ -11,18 +11,14 @@
         documentation = [ "https://skills.sh/" ];
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
+        # npx launches the skills CLI through sh; the CLI uses git to fetch sources.
+        path = [ pkgs.bash pkgs.nodejs pkgs.git ];
         serviceConfig = {
           Type = "oneshot";
           # -g global scope, -y skip the scope prompt. Writes every agent target
           # recorded in ~/.agents/.skill-lock.json (claude-code, opencode, ...).
           ExecStart = "${pkgs.nodejs}/bin/npx --yes skills@latest update -g -y";
           TimeoutStartSec = "10m";
-          # A failed update must never block anything: the installed versions keep
-          # working, and the next timer firing retries.
-          SuccessExitStatus = [
-            0
-            1
-          ];
         };
       };
 

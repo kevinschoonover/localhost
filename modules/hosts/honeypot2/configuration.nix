@@ -63,7 +63,7 @@
       ];
 
       networking.hostName = "honeypot2";
-      system.stateVersion = "26.05";
+      system.stateVersion = "26.11";
 
       # Disable USB autosuspend for the Framework 16 keyboard module to prevent
       # random disconnects (vendor=32ac, product=0012)

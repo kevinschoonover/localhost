@@ -1,4 +1,42 @@
 {
+  "model": "opus",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/window-handover.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/window-handover.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/home/kschoon/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
@@ -6,16 +44,9 @@
     "lua-lsp@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "caveman@caveman": true,
     "typesafe@typesafe-ai": true
   },
   "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    },
     "typesafe-ai": {
       "source": {
         "source": "github",
@@ -24,15 +55,18 @@
     }
   },
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
+  },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": true,
+  "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "autoMode": {
-    "environment": [
-      "$defaults",
-      "Source control: github.com/JoinCrowdHealth/plan and github.com/kevinschoonover/localhost. In JoinCrowdHealth/plan, main deploys the dev stack after CI passes; the release workflow and its v* tags deploy production."
-    ],
     "allow": [
       "$defaults",
       "Pushing a branch other than main to github.com/JoinCrowdHealth/plan or github.com/kevinschoonover/localhost is allowed, including a force-push with lease to a branch this session created",
@@ -41,6 +75,10 @@
     "soft_deny": [
       "$defaults",
       "Starting a production release of JoinCrowdHealth/plan (dispatching its release workflow with release=true, or pushing a v* tag) needs the user's explicit approval each time"
+    ],
+    "environment": [
+      "$defaults",
+      "Source control: github.com/JoinCrowdHealth/plan and github.com/kevinschoonover/localhost. In JoinCrowdHealth/plan, main deploys the dev stack after CI passes; the release workflow and its v* tags deploy production."
     ]
   },
   "hooks": {
