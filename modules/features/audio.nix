@@ -13,7 +13,6 @@
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        jack.enable = true;
         # To find node.name values for new devices, connect the device then run:
         #   pw-dump | jq -r '.[] | select(.type == "PipeWire:Interface:Node") | select(.info.props["media.class"] // "" | test("Audio")) | "\(.info.props["node.name"]) | \(.info.props["node.description"])"'
         # Use monitor.alsa.rules for USB/built-in, monitor.bluez.rules for bluetooth.
