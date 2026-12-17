@@ -9,6 +9,10 @@
       # and tears both down when it exits.
       wireguardConfigFile = "/home/kschoon/.openvpn/Kevin-Schoonover.conf";
       openvpnConfigFile = "/home/kschoon/.openvpn/kschoonover.ovpn";
+      # Hostnames (one per line, # comments) of services reached through
+      # WireGuard PrivateLink endpoints. Kept on disk with the configs: the
+      # names are the employer's, and this repo is public.
+      wireguardHostsFile = "/home/kschoon/.openvpn/wireguard-hosts";
 
       vpn = pkgs.writeShellApplication {
         name = "vpn";
@@ -27,6 +31,9 @@
         text = ''
           wireguard_config=${wireguardConfigFile}
           openvpn_config=${openvpnConfigFile}
+          wireguard_hosts=${wireguardHostsFile}
+          # Bounds the hosts file: a handful of services, never a sweep.
+          wireguard_hosts_max=32
 
           # wg-quick names the interface after the config file's basename, and
           # the real filename is both too long for an ifname and not "wg0", so
@@ -110,11 +117,42 @@
           }
           trap cleanup INT TERM EXIT
 
+          # The OpenVPN (developer Client VPN) pushes 172.31.0.0/16, and the
+          # WireGuard VPC's PrivateLink endpoints sit in that range too, so with
+          # both up their traffic goes into the wrong tunnel. wg-quick lets a
+          # more specific main-table route beat its default, so a /32 per
+          # endpoint via wg0 wins whichever tunnel connects first. Names are
+          # resolved now, before OpenVPN can push a resolver that answers them
+          # differently; the kernel drops the routes when wg0 goes down.
+          route_wireguard_hosts() {
+            [ -r "$wireguard_hosts" ] || return 0
+            local host address count=0
+            while read -r host _; do
+              case "$host" in "" | "#"*) continue ;; esac
+              count=$((count + 1))
+              if [ "$count" -gt "$wireguard_hosts_max" ]; then
+                log "more than $wireguard_hosts_max hosts in $wireguard_hosts, ignoring the rest"
+                return 0
+              fi
+              address=$(getent ahostsv4 "$host" | grep -m 1 -oE '^[0-9.]+') || true
+              if [ -z "$address" ]; then
+                log "could not resolve $host; it keeps its default route"
+                continue
+              fi
+              if ip route replace "$address/32" dev wg0; then
+                log "routing $host ($address) via wg0"
+              else
+                log "could not route $host ($address) via wg0"
+              fi
+            done < "$wireguard_hosts"
+          }
+
           if [ "$want_wireguard" = true ]; then
             install -d -m 700 "$link_dir"
             ln -sfn "$wireguard_config" "$wireguard_link"
             wg-quick up "$wireguard_link" 2>&1 | sed -u 's/^/[wireguard] /'
             wireguard_up=true
+            route_wireguard_hosts
             # WireGuard is a kernel module with no daemon, so its only running
             # log is the kernel ring buffer.
             # Process substitution rather than a pipeline so $! is journalctl's
